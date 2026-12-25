@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { QrCode } from 'lucide-react';
 import { MENU_GROUPS } from '../config/cafeData';
 import SectionHeading from '../components/SectionHeading';
+import TableQRModal from '../components/TableQRModal';
 
 function EggIndicator({ isDark }) {
   return (
@@ -103,6 +105,7 @@ function MenuCategoryBlock({ category, isDark }) {
 
 export default function Menu() {
   const [activeTab, setActiveTab] = useState('all');
+  const [qrOpen, setQrOpen] = useState(false);
 
   const tabs = [
     { id: 'all', label: 'Full Menu' },
@@ -117,7 +120,7 @@ export default function Menu() {
   return (
     <section
       id="menu"
-      className="grain-overlay relative overflow-hidden bg-[#F8F3EA] py-16 sm:py-28 lg:py-36"
+      className="grain-overlay relative scroll-mt-16 overflow-hidden bg-[#F8F3EA] py-16 sm:scroll-mt-20 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Header */}
@@ -231,11 +234,23 @@ export default function Menu() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Minimal Editorial Footnote */}
-        <p className="mt-10 text-center text-[11px] uppercase tracking-[0.22em] text-[#2B1B16]/55">
-          All prices are as listed on the printed cafe menu · Subject to applicable taxes
-        </p>
+        {/* Minimal Editorial Footnote + Table QR Button */}
+        <div className="mt-10 flex flex-col items-center justify-center gap-4 text-center">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#2B1B16]/55">
+            All prices are as listed on the printed cafe menu · Subject to applicable taxes
+          </p>
+          <button
+            type="button"
+            onClick={() => setQrOpen(true)}
+            className="inline-flex min-h-[42px] items-center gap-2 border border-[#2B1B16]/25 px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#2B1B16] transition-colors hover:border-[#A65332] hover:bg-[#A65332] hover:text-[#F8F3EA] cursor-pointer"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            Table Menu QR Card
+          </button>
+        </div>
       </div>
+
+      <TableQRModal isOpen={qrOpen} onClose={() => setQrOpen(false)} />
     </section>
   );
 }

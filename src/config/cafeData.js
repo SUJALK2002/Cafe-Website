@@ -22,6 +22,7 @@ export const CAFE_INFO = {
   mapsEmbedUrl:
     'https://maps.google.com/maps?q=Rajveer+Imperia,+Nehru+Nagar,+Pimpri+Colony,+PCMC&t=&z=15&ie=UTF8&iwloc=&output=embed',
   heroVideo: '/assets/videos/gi2.mp4',
+  liveMenuUrl: 'https://cafe-website-ygkl.onrender.com/#menu',
 };
 
 export const NAV_LINKS = [
