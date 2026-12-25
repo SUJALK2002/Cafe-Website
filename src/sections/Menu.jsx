@@ -1,133 +1,240 @@
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { SIGNATURE_MENU } from '../config/cafeData';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MENU_GROUPS } from '../config/cafeData';
 import SectionHeading from '../components/SectionHeading';
-import Button from '../components/Button';
+
+function EggIndicator({ isDark }) {
+  return (
+    <span
+      title="Contains egg"
+      aria-label="Contains egg"
+      className={`ml-2 inline-flex h-3 w-3 shrink-0 items-center justify-center border ${
+        isDark ? 'border-[#C58B36]' : 'border-[#A65332]'
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          isDark ? 'bg-[#C58B36]' : 'bg-[#A65332]'
+        }`}
+      />
+    </span>
+  );
+}
+
+function MenuCategoryBlock({ category, isDark }) {
+  return (
+    <div className="space-y-4">
+      <div
+        className={`flex items-center justify-between border-b pb-3 ${
+          isDark ? 'border-[#E9D8C3]/20' : 'border-[#2B1B16]/15'
+        }`}
+      >
+        <h3
+          className={`flex items-center text-[11px] font-semibold uppercase tracking-[0.26em] sm:text-xs ${
+            isDark ? 'text-[#C58B36]' : 'text-[#A65332]'
+          }`}
+        >
+          <span>{category.title}</span>
+          {category.eggCategory && <EggIndicator isDark={isDark} />}
+        </h3>
+        <span
+          className={`font-serif-editorial text-sm italic ${
+            isDark ? 'text-[#E9D8C3]/55' : 'text-[#2B1B16]/45'
+          }`}
+        >
+          {category.items.length}
+        </span>
+      </div>
+
+      <ul className="space-y-2.5">
+        {category.items.map((item) => (
+          <li
+            key={`${category.title}-${item.name}`}
+            className={`group flex items-baseline justify-between gap-3 py-1 transition-colors ${
+              isDark
+                ? 'border-b border-[#E9D8C3]/8 last:border-b-0'
+                : 'border-b border-[#2B1B16]/8 last:border-b-0'
+            }`}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center">
+                <span
+                  className={`text-[13.5px] font-normal leading-snug sm:text-[14.5px] ${
+                    isDark ? 'text-[#F8F3EA]/92' : 'text-[#2B1B16]'
+                  }`}
+                >
+                  {item.name}
+                </span>
+                {item.egg && !category.eggCategory && (
+                  <EggIndicator isDark={isDark} />
+                )}
+              </div>
+              {item.note && (
+                <p
+                  className={`mt-0.5 text-[11px] italic ${
+                    isDark ? 'text-[#E9D8C3]/60' : 'text-[#667052]'
+                  }`}
+                >
+                  ({item.note})
+                </p>
+              )}
+            </div>
+
+            <span
+              className={`hidden flex-1 border-b border-dotted sm:block ${
+                isDark ? 'border-[#E9D8C3]/18' : 'border-[#2B1B16]/18'
+              }`}
+              aria-hidden="true"
+            />
+
+            <span
+              className={`shrink-0 font-sans-clean text-[13px] font-semibold tabular-nums tracking-wide sm:text-[14px] ${
+                isDark ? 'text-[#E9D8C3]' : 'text-[#2B1B16]'
+              }`}
+            >
+              ₹{item.price}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Menu() {
+  const [activeTab, setActiveTab] = useState('all');
+
+  const tabs = [
+    { id: 'all', label: 'Full Menu' },
+    ...MENU_GROUPS.map((g) => ({ id: g.id, label: g.label })),
+  ];
+
+  const visibleGroups =
+    activeTab === 'all'
+      ? MENU_GROUPS
+      : MENU_GROUPS.filter((g) => g.id === activeTab);
+
   return (
     <section
       id="menu"
-      className="relative overflow-hidden bg-[#F8F3EA] py-16 sm:py-28 lg:py-36"
+      className="grain-overlay relative overflow-hidden bg-[#F8F3EA] py-16 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        {/* Header Row */}
-        <div className="flex flex-col justify-between gap-7 border-b border-[#2B1B16]/12 pb-10 sm:gap-8 sm:pb-12 md:flex-row md:items-end">
+        {/* Header */}
+        <div className="flex flex-col justify-between gap-6 border-b border-[#2B1B16]/12 pb-10 md:flex-row md:items-end">
           <SectionHeading
-            label="Signature Selection"
-            lines={['CRAFTED FOR', 'THE TABLE.']}
-            subtitle="A glimpse of the dishes made fresh in the MIORA kitchen. Visit the café to explore our complete food and beverage menu."
+            label="The Miora Menu"
+            lines={['SIP, SHARE', '& SAVOUR.']}
+            subtitle="Everything poured and plated fresh at MIORA CAFE. Prices listed in INR."
           />
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <Button href="#contact" variant="outlineDark" icon={ArrowRight} className="w-full sm:w-auto">
-              Explore Full Menu In-Cafe
-            </Button>
-          </motion.div>
+
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#2B1B16]/65">
+            <span className="inline-flex h-3 w-3 items-center justify-center border border-[#A65332]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#A65332]" />
+            </span>
+            <span>Contains Egg</span>
+          </div>
         </div>
 
-        {/* Editorial Alternating Showcases */}
-        <div className="mt-12 space-y-16 sm:mt-16 sm:space-y-24 lg:mt-24 lg:space-y-32">
-          {SIGNATURE_MENU.map((item, idx) => {
-            const isReversed = idx % 2 === 1;
+        {/* Category Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label="Menu categories"
+          className="mt-8 flex flex-wrap gap-2 sm:mt-10 sm:gap-3"
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
             return (
-              <div
-                key={item.id}
-                className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16"
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`min-h-[40px] border px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] transition-all duration-300 cursor-pointer sm:px-5 sm:text-[11px] ${
+                  isActive
+                    ? 'border-[#2B1B16] bg-[#2B1B16] text-[#F8F3EA]'
+                    : 'border-[#2B1B16]/20 bg-transparent text-[#2B1B16]/75 hover:border-[#A65332] hover:text-[#A65332]'
+                }`}
               >
-                {/* Large Dominant Food Photography */}
-                <div
-                  className={`relative lg:col-span-7 ${
-                    isReversed ? 'lg:order-2' : 'lg:order-1'
-                  }`}
-                >
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="group relative overflow-hidden bg-[#E9D8C3]"
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="aspect-[4/3] w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <span className="absolute top-5 left-5 bg-[#2B1B16]/90 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E9D8C3]">
-                      {item.featuredTag}
-                    </span>
-                  </motion.div>
-
-                  {/* Overlapping Secondary Authentic Detail Shot */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.75, delay: 0.2 }}
-                    className={`hidden w-40 border-4 border-[#F8F3EA] bg-[#E9D8C3] shadow-xl md:block lg:w-44 ${
-                      isReversed
-                        ? 'absolute -bottom-10 -left-8'
-                        : 'absolute -bottom-10 -right-8'
-                    }`}
-                  >
-                    <img
-                      src={item.secondaryImage}
-                      alt={`${item.title} view at MIORA CAFE`}
-                      loading="lazy"
-                      className="aspect-[3/4] w-full object-cover object-center"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Editorial Text Column */}
-                <motion.div
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.75, delay: 0.12 }}
-                  className={`lg:col-span-5 ${
-                    isReversed
-                      ? 'lg:order-1 lg:pr-6'
-                      : 'lg:order-2 lg:pl-6'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="font-serif-editorial text-lg italic text-[#A65332]">
-                      0{idx + 1}
-                    </span>
-                    <span className="h-px w-8 bg-[#A65332]/50" />
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#667052]">
-                      {item.category}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-5 font-serif-editorial text-4xl font-medium leading-[1.04] text-[#2B1B16] sm:text-5xl">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-3 font-serif-editorial text-xl italic text-[#A65332]">
-                    {item.subtitle}
-                  </p>
-
-                  <p className="mt-6 text-sm leading-relaxed text-[#2B1B16]/75 sm:text-[15px]">
-                    {item.description}
-                  </p>
-
-                  <div className="mt-8 flex items-center gap-4 border-t border-[#2B1B16]/12 pt-6">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#2B1B16]/60">
-                      {item.priceNote}
-                    </span>
-                  </div>
-                </motion.div>
-              </div>
+                {tab.label}
+              </button>
             );
           })}
         </div>
+
+        {/* Text-Only Editorial Menu Spreads */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-10 grid gap-6 lg:mt-12 lg:grid-cols-2 lg:gap-8"
+          >
+            {visibleGroups.map((group) => {
+              const isDark = group.theme === 'dark';
+              const isSingleView = visibleGroups.length === 1;
+
+              return (
+                <article
+                  key={group.id}
+                  className={`border p-6 sm:p-9 lg:p-11 ${
+                    isSingleView ? 'lg:col-span-2' : ''
+                  } ${
+                    isDark
+                      ? 'border-[#2B1B16] bg-[#2B1B16] text-[#F8F3EA]'
+                      : 'border-[#2B1B16]/12 bg-[#E9D8C3]/45 text-[#2B1B16]'
+                  }`}
+                >
+                  <div className="mb-8 flex items-center justify-between gap-4">
+                    <div>
+                      <p
+                        className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${
+                          isDark ? 'text-[#C58B36]' : 'text-[#667052]'
+                        }`}
+                      >
+                        Miora Cafe
+                      </p>
+                      <h2
+                        className={`mt-1 font-serif-editorial text-3xl font-medium tracking-wide sm:text-4xl ${
+                          isDark ? 'text-[#F8F3EA]' : 'text-[#2B1B16]'
+                        }`}
+                      >
+                        {group.label}
+                      </h2>
+                    </div>
+                    <span
+                      className={`h-px w-12 ${
+                        isDark ? 'bg-[#C58B36]/60' : 'bg-[#A65332]/50'
+                      }`}
+                    />
+                  </div>
+
+                  <div
+                    className={`grid gap-10 ${
+                      isSingleView ? 'md:grid-cols-2 md:gap-x-12 md:gap-y-10' : ''
+                    }`}
+                  >
+                    {group.categories.map((category) => (
+                      <MenuCategoryBlock
+                        key={category.title}
+                        category={category}
+                        isDark={isDark}
+                      />
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Minimal Editorial Footnote */}
+        <p className="mt-10 text-center text-[11px] uppercase tracking-[0.22em] text-[#2B1B16]/55">
+          All prices are as listed on the printed cafe menu · Subject to applicable taxes
+        </p>
       </div>
     </section>
   );
